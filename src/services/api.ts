@@ -349,8 +349,15 @@ export const api = {
 
   // CMS
   getBlogs: () => request<JournalArticle[]>('/api/blogs'),
+  getAdminBlogs: () => request<JournalArticle[]>('/api/admin/blogs', {}, true),
   createBlog: (payload: Record<string, unknown>) =>
     request<JournalArticle>('/api/blogs', { method: 'POST', body: JSON.stringify(payload) }, true),
+  updateBlog: (id: string, payload: Record<string, unknown>) =>
+    request<JournalArticle>(
+      `/api/blogs/${encodeURIComponent(id)}`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+      true
+    ),
   deleteBlog: (id: string) =>
     request<{ deleted: boolean }>(`/api/blogs/${encodeURIComponent(id)}`, { method: 'DELETE' }, true),
 

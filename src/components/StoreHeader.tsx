@@ -7,7 +7,7 @@ import type { StoreRoute } from '../types';
 const NAV_ITEMS: Array<{ label: string; route?: StoreRoute; isAdmin?: boolean }> = [
   { label: 'Products', route: 'products' },
   { label: 'About', route: 'about' },
-  { label: 'Journal', route: 'journal' },
+  { label: 'Journal & Blog', route: 'journal' },
   { label: 'Reviews', route: 'reviews' },
   { label: 'Admin', isAdmin: true },
 ];

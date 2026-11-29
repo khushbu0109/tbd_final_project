@@ -788,7 +788,7 @@ export const AdminStoreSettingsView: React.FC = () => {
             >
               <span>Hero Strip MRP (₹)</span>
               <span className="font-mono text-[10px] font-normal text-[#8095AD]">
-                From ₹{Number(heroMrpInput) > 0 ? Math.round(Number(heroMrpInput)) : 499} / strip
+                ₹{Number(heroMrpInput) > 0 ? Math.round(Number(heroMrpInput)) : 270} / strip
               </span>
             </label>
             <input

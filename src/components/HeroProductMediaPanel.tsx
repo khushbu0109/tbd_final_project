@@ -10,7 +10,7 @@ import { ResilientImage } from './ResilientImage';
 interface HeroProductCarouselProps {
   images: HeroProductImage[];
   overlayTitle: string;
-  overlayPrice: string;
+  overlayPrice: React.ReactNode;
 }
 
 /**
@@ -189,7 +189,7 @@ const HeroProductCarousel: React.FC<HeroProductCarouselProps> = ({
       <div
         role="group"
         aria-label="Product image pagination"
-        className="absolute bottom-14 sm:bottom-11 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5"
+        className="absolute bottom-16 sm:bottom-12 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5"
       >
         {images.map((_, idx) => {
           const isActive = idx === safeIndex;
@@ -213,9 +213,9 @@ const HeroProductCarousel: React.FC<HeroProductCarouselProps> = ({
       </div>
 
       {/* Fixed Product Name & Price Overlay */}
-      <div className="absolute bottom-4 left-5 right-5 z-20 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E9F6FD]/95 font-mono">
-        <span>{overlayTitle}</span>
-        <span>{overlayPrice}</span>
+      <div className="absolute bottom-4 left-4 right-4 sm:left-5 sm:right-5 z-20 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs text-[#E9F6FD]/95 font-mono">
+        <span className="min-w-0">{overlayTitle}</span>
+        <span className="shrink-0">{overlayPrice}</span>
       </div>
     </div>
   );
@@ -225,7 +225,7 @@ interface HeroProductMediaPanelProps {
   images?: ReadonlyArray<HeroMediaInput | string | null | undefined>;
   fallbackImage?: HeroMediaInput | string | null;
   overlayTitle: string;
-  overlayPrice: string;
+  overlayPrice: React.ReactNode;
 }
 
 export const HeroProductMediaPanel: React.FC<HeroProductMediaPanelProps> = ({
@@ -258,9 +258,9 @@ export const HeroProductMediaPanel: React.FC<HeroProductMediaPanelProps> = ({
           className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]"
         />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#03132D]/85 via-[#03132D]/30 to-transparent" />
-        <div className="absolute bottom-4 left-5 right-5 z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E9F6FD]/95 font-mono">
-          <span>{overlayTitle}</span>
-          <span>{overlayPrice}</span>
+        <div className="absolute bottom-4 left-4 right-4 sm:left-5 sm:right-5 z-10 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs text-[#E9F6FD]/95 font-mono">
+          <span className="min-w-0">{overlayTitle}</span>
+          <span className="shrink-0">{overlayPrice}</span>
         </div>
       </div>
     );
@@ -278,9 +278,9 @@ export const HeroProductMediaPanel: React.FC<HeroProductMediaPanelProps> = ({
           className="w-full h-full object-cover object-center"
         />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#03132D]/85 via-[#03132D]/30 to-transparent" />
-        <div className="absolute bottom-4 left-5 right-5 z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E9F6FD]/95 font-mono">
-          <span>{overlayTitle}</span>
-          <span>{overlayPrice}</span>
+        <div className="absolute bottom-4 left-4 right-4 sm:left-5 sm:right-5 z-10 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs text-[#E9F6FD]/95 font-mono">
+          <span className="min-w-0">{overlayTitle}</span>
+          <span className="shrink-0">{overlayPrice}</span>
         </div>
       </div>
     );

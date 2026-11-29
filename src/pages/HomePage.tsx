@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   Check,
   ChevronDown,
+  Clock,
   FlaskConical,
   Lock,
   Minus,
@@ -23,8 +25,12 @@ import {
   COREAA_INGREDIENTS,
   formatINR,
   getValidHeroImages,
+  JOURNAL_ARTICLES,
+  resolveJournalImage,
   STUDIO_MEDIA,
 } from '../data/catalog';
+import { api } from '../services/api';
+import type { JournalArticle } from '../types';
 import { ResilientImage } from '../components/ResilientImage';
 import { CoaCarouselSection } from '../components/CoaCarouselSection';
 import { HeroProductMediaPanel } from '../components/HeroProductMediaPanel';
@@ -76,6 +82,40 @@ export const HomePage: React.FC = () => {
   const [openAccordion, setOpenAccordion] = useState<string>('inside');
   const [ingredientFilter, setIngredientFilter] = useState<IngredientFilter>('All');
   const [labelZoomOpen, setLabelZoomOpen] = useState(false);
+  const [journalPreview, setJournalPreview] = useState<JournalArticle[]>(() =>
+    JOURNAL_ARTICLES.slice(0, 3).map((a) => ({
+      ...a,
+      image: resolveJournalImage(a.image),
+    }))
+  );
+
+  useEffect(() => {
+    api
+      .getBlogs()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) {
+          setJournalPreview(
+            rows.slice(0, 3).map((a) => ({
+              ...a,
+              image: resolveJournalImage(a.image),
+            }))
+          );
+        }
+      })
+      .catch(() => {
+        // Keep default preview articles if request fails
+      });
+  }, []);
+
+  const coreaaProduct =
+    products.find((p) => p.id === 'coreaa-daily-vitality') ?? featuredProduct;
+  const heroSalePrice = heroStripMrp > 0 ? heroStripMrp : 270;
+  const heroOriginalPrice =
+    coreaaProduct && coreaaProduct.regularPrice > heroSalePrice
+      ? coreaaProduct.regularPrice
+      : heroSalePrice < 320
+        ? 320
+        : 0;
 
   const featuredUnitPrice = featuredProduct
     ? featuredProduct.salePrice > 0
@@ -143,7 +183,7 @@ export const HomePage: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-2.5">
                       <Check className="w-4 h-4 text-[#16B5E6] shrink-0" />
-                      <span>1 × 10 Alu-Alu blister tablets · ISO 17025 lab verified</span>
+                      <span>1 × 10 Aluminium Foil Strip tablets · ISO 17025 lab verified</span>
                     </div>
                   </div>
 
@@ -172,7 +212,21 @@ export const HomePage: React.FC = () => {
                     <HeroProductMediaPanel
                       images={heroImages}
                       overlayTitle="COREAA™ Daily Vitality · 1 × 10 Coated Tablets"
-                      overlayPrice={`From ${formatINR(heroStripMrp)} / strip`}
+                      overlayPrice={
+                        <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap shrink-0 tabular-nums">
+                          <span className="font-display text-base sm:text-[17px] font-bold text-white tracking-tight leading-none">
+                            {formatINR(heroSalePrice)}
+                          </span>
+                          {heroOriginalPrice > heroSalePrice && (
+                            <span className="text-[11px] sm:text-xs font-normal text-[#C5D8EE]/65 line-through decoration-[#C5D8EE]/80 leading-none">
+                              {formatINR(heroOriginalPrice)}
+                            </span>
+                          )}
+                          <span className="text-[11px] sm:text-xs font-normal text-[#E9F6FD]/85 leading-none">
+                            / strip
+                          </span>
+                        </span>
+                      }
                     />
                   </div>
                 )}
@@ -203,7 +257,7 @@ export const HomePage: React.FC = () => {
               {
                 icon: Package,
                 title: 'Convenient Routine',
-                desc: 'Hermetic 1 × 10 Alu-Alu pocket blister strips built for daily travel.',
+                desc: 'Hermetic 1 × 10 Aluminium Foil Strip packs built for daily travel.',
               },
               {
                 icon: ShieldCheck,
@@ -324,7 +378,7 @@ export const HomePage: React.FC = () => {
                       ))}
                     </div>
                     <span className="font-semibold text-[#061B3A] tabular-nums">
-                      {(featuredProduct?.rating ?? 4.9).toFixed(1)} / 5
+                      {(featuredProduct?.rating ?? 4.4).toFixed(1)} / 5
                     </span>
                     <span className="text-[#414751]">
                       ({(featuredProduct?.reviewCount ?? 3420).toLocaleString('en-IN')}+ verified reviews)
@@ -679,12 +733,98 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
+          {/* Clinical Journal & Wellness Blog Preview */}
+          <div className="space-y-8 pt-6 border-t border-[#D8E2EA]">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="space-y-2">
+                <p className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#075CA8]">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>TBD Wellness Journal &amp; Blog</span>
+                </p>
+                <h2 className="font-display text-3xl font-bold text-[#061B3A] tracking-tight">
+                  Research Notes &amp; Daily Wellness Guides
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setStoreRoute('journal')}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#075CA8] hover:text-[#082B58] cursor-pointer whitespace-nowrap"
+              >
+                <span>Explore All Journal &amp; Blog Articles</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {journalPreview.map((article) => (
+                <article
+                  key={article.id}
+                  className="rounded-2xl bg-white border border-[#D8E2EA] overflow-hidden flex flex-col justify-between hover:border-[#008FD3]/60 hover:shadow-md transition-all group"
+                >
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setStoreRoute('journal', { articleSlug: article.slug || article.id })
+                      }
+                      className="block w-full aspect-[4/3] bg-[#F3F7FB] overflow-hidden text-left cursor-pointer"
+                    >
+                      <ResilientImage
+                        src={article.image}
+                        alt={article.title}
+                        className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+                      />
+                    </button>
+                    <div className="p-6 space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#414751]">
+                        <span className="font-semibold text-[#075CA8]">{article.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" />
+                          {article.readTime}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setStoreRoute('journal', { articleSlug: article.slug || article.id })
+                        }
+                        className="text-left cursor-pointer"
+                      >
+                        <h3 className="font-display text-lg font-bold text-[#061B3A] leading-snug group-hover:text-[#075CA8] transition-colors">
+                          {article.title}
+                        </h3>
+                      </button>
+                      <p className="text-sm text-[#414751] line-clamp-2 leading-relaxed">
+                        {article.excerpt}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="px-6 pb-5 pt-3 flex items-center justify-between text-xs border-t border-[#D8E2EA]/70">
+                    <span className="text-[#414751] font-medium">{article.author}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setStoreRoute('journal', { articleSlug: article.slug || article.id })
+                      }
+                      className="inline-flex items-center gap-1 font-semibold text-[#075CA8] hover:text-[#082B58] cursor-pointer"
+                    >
+                      <span>Read Article</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
           {/* Lifestyle Assurance Split + Reviews */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch pt-6 border-t border-[#D8E2EA]">
-            <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-[#D8E2EA] min-h-[340px]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-6 border-t border-[#D8E2EA]">
+            <div className="lg:col-span-6 mx-auto w-full max-w-[540px] aspect-square rounded-2xl overflow-hidden border border-[#D8E2EA] bg-[#DCE8F6] shadow-sm">
               <ResilientImage
-                src={STUDIO_MEDIA.clinicalLifestyle}
-                alt="Morning hydration glass paired with COREAA Daily Vitality tablet blister pack"
+                src={STUDIO_MEDIA.coreaaAfternoonRoutine}
+                alt="COREAA Daily Vitality 10-tablet strip designed to beat the afternoon drain without another coffee"
                 className="w-full h-full object-cover"
               />
             </div>

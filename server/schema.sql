@@ -448,7 +448,7 @@ INSERT IGNORE INTO products (
   'coreaa-daily-vitality', 'TBD-CR-001', 1,
   'COREAA™ Daily Vitality', 'Advance Balanced Wellness Formula', 'coreaa-daily-vitality',
   'Comprehensive multivitamin, adaptogen, and amino acid strip featuring L-Arginine, Panax Ginseng, Ashwagandha, and marine Astaxanthin.',
-  'COREAA™ Daily Vitality is engineered as an all-in-one daily nutraceutical protocol for active adults, professionals, and athletes seeking steady cellular energy without stimulant crashes. Each Alu-Alu blister strip seals 10 reddish-brown film-coated tablets containing 11 synergistic compounds—combining nitric-oxide amino precursors, adaptogenic roots, lipid-soluble antioxidants, and 95% Piperine for measurable bio-absorption.',
+  'COREAA™ Daily Vitality is engineered as an all-in-one daily nutraceutical protocol for active adults, professionals, and athletes seeking steady cellular energy without stimulant crashes. Each Aluminium Foil Strip seals 10 reddish-brown film-coated tablets containing 11 synergistic compounds—combining nitric-oxide amino precursors, adaptogenic roots, lipid-soluble antioxidants, and 95% Piperine for measurable bio-absorption.',
   599.00, 499.00, 185.00, 499.00, 142, 25, 'Published', 4.90, 3420,
   '/images/coreaa-box-1.png',
   JSON_ARRAY('/images/coreaa-box-1.png', '/images/coreaa-box-back.png', '/images/coreaa-box-2.png'),
@@ -618,7 +618,7 @@ INSERT IGNORE INTO ingredients (id, name, dosage, category, image_url, benefit_1
 
 INSERT IGNORE INTO reviews_ratings (id, product_id, product_name, author, initials, location, role, rating, title, quote, batch_code, review_date_label, verified) VALUES
 ('rev-1', 'coreaa-daily-vitality', 'COREAA™ Daily Vitality', 'Rahul Sharma', 'RS', 'Bengaluru, IN', 'Product Architect', 5, 'Steady clarity from 9 AM through evening training', 'Really smooth shopping experience and noticeable daily consistency. The ingredient transparency made it easy to evaluate dosages before ordering, and the amino-adaptogen profile replaced my afternoon espresso.', 'LOT-2025-CR9', 'February 2025', 1),
-('rev-2', 'coreaa-daily-vitality', 'COREAA™ Daily Vitality', 'Priya Verma', 'PV', 'Mumbai, IN', 'Clinical Researcher', 5, 'Zero gastric discomfort and clean Alu-Alu strip format', 'I appreciate the clean formulation specs and compact blister strip that travels easily in my work bag. Having Astaxanthin, L-Theanine, and Ashwagandha calibrated together simplifies my morning protocol.', 'LOT-2025-CR9', 'January 2025', 1),
+('rev-2', 'coreaa-daily-vitality', 'COREAA™ Daily Vitality', 'Priya Verma', 'PV', 'Mumbai, IN', 'Clinical Researcher', 5, 'Zero gastric discomfort and clean Aluminium Foil Strip format', 'I appreciate the clean formulation specs and compact Aluminium Foil Strip that travels easily in my work bag. Having Astaxanthin, L-Theanine, and Ashwagandha calibrated together simplifies my morning protocol.', 'LOT-2025-CR9', 'January 2025', 1),
 ('rev-3', 'mens-favor-stamina', 'Men''s Favor Daily Stamina Complex', 'Aman Gupta', 'AG', 'New Delhi, IN', 'Endurance Cyclist', 4, 'Clear labeling and measurable recovery consistency', 'The product details and clinical dosing notes are presented clearly without exaggerated hype. Recovery between long weekend rides improved steadily over my first four weeks.', 'LOT-2025-MF2', 'January 2025', 1),
 ('rev-4', 'coreaa-daily-vitality', 'COREAA™ Daily Vitality', 'Neha Singh', 'NS', 'Hyderabad, IN', 'Operations Director', 5, 'Thoughtfully organized transparency in one place', 'Everything was nicely organized from ingredient verification to cold-chain delivery updates. Within three weeks my afternoon fatigue flattened out completely without any jittery edge.', 'LOT-2025-CR8', 'December 2024', 1);
 
@@ -703,7 +703,7 @@ INSERT IGNORE INTO homepage_sections (id, section_key, heading, subheading, body
 
 INSERT IGNORE INTO testimonials (id, author_name, author_role, quote, product_name, is_featured) VALUES
 (1, 'Rahul Sharma', 'Product Architect · Bengaluru', 'The ingredient transparency made it easy to evaluate dosages before ordering, and COREAA replaced my afternoon espresso.', 'COREAA™ Daily Vitality', 1),
-(2, 'Priya Verma', 'Clinical Researcher · Mumbai', 'Zero gastric discomfort and compact Alu-Alu blister strip that travels cleanly in my work bag.', 'COREAA™ Daily Vitality', 1),
+(2, 'Priya Verma', 'Clinical Researcher · Mumbai', 'Zero gastric discomfort and compact Aluminium Foil Strip that travels cleanly in my work bag.', 'COREAA™ Daily Vitality', 1),
 (3, 'Aman Gupta', 'Endurance Cyclist · New Delhi', 'Recovery between long weekend rides improved steadily over my first four weeks.', 'Men''s Favor Daily Stamina Complex', 1);
 
 INSERT IGNORE INTO transactions (id, payment_id, order_id, txn_type, gateway_txn_id, amount, notes) VALUES

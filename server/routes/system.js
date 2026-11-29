@@ -196,7 +196,7 @@ async function ensureHomepageStoreSettings() {
   await query(
     `INSERT IGNORE INTO store_settings (setting_key, setting_group, label, setting_value)
      VALUES
-       ('hero_strip_mrp', 'Homepage', 'Hero Strip MRP (₹)', '499'),
+       ('hero_strip_mrp', 'Homepage', 'Hero Strip MRP (₹)', '270'),
        ('homepage_featured_product_id', 'Homepage', 'Homepage Featured Product', 'coreaa-daily-vitality')`
   );
 }
@@ -215,7 +215,7 @@ router.get('/settings/public', async (_req, res) => {
     }
     const parsedMrp = Number(map.hero_strip_mrp);
     res.json({
-      heroStripMrp: Number.isFinite(parsedMrp) && parsedMrp > 0 ? parsedMrp : 499,
+      heroStripMrp: Number.isFinite(parsedMrp) && parsedMrp > 0 ? parsedMrp : 270,
       homepageFeaturedProductId: String(map.homepage_featured_product_id || 'coreaa-daily-vitality'),
     });
   } catch (err) {

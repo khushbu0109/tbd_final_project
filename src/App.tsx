@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { StoreHeader } from './components/StoreHeader';
@@ -16,6 +16,8 @@ import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminProductsPage } from './pages/admin/AdminProductsPage';
 import { AdminAddProductPage } from './pages/admin/AdminAddProductPage';
 import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
+import { AdminJournalBlogPage } from './pages/admin/AdminJournalBlogPage';
+import { applyPageSeo, getStoreRouteSeo } from './utils/seo';
 import {
   AdminCategoriesView,
   AdminInventoryView,
@@ -50,7 +52,15 @@ import {
 } from './pages/admin/AdminAnalyticsSystemModules';
 
 const AppRouter: React.FC = () => {
-  const { mode, storeRoute, adminRoute, adminAuthenticated, toastMessage } = useStore();
+  const { mode, storeRoute, adminRoute, adminAuthenticated, heroStripMrp, toastMessage } = useStore();
+
+  useEffect(() => {
+    if (mode === 'admin') {
+      document.title = 'Executive Admin Portal | TBD Wellness';
+      return;
+    }
+    applyPageSeo(getStoreRouteSeo(storeRoute, heroStripMrp));
+  }, [mode, storeRoute, heroStripMrp]);
 
   const renderStorePage = () => {
     switch (storeRoute) {
@@ -113,6 +123,12 @@ const AppRouter: React.FC = () => {
         return <AdminCampaignsView />;
       case 'banners':
         return <AdminBannersView />;
+
+      // CONTENT & SEO
+      case 'journal-blog':
+        return <AdminJournalBlogPage initialMode="list" />;
+      case 'write-article':
+        return <AdminJournalBlogPage initialMode="editor" />;
 
       // FINANCE
       case 'payments':

@@ -487,7 +487,7 @@ export const CartPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={enterAdmin}
+                onClick={() => enterAdmin('orders')}
                 className="rounded-xl border border-[#D8E2EA] bg-white px-5 py-2.5 text-sm font-semibold text-[#465970] hover:border-[#075CA8] cursor-pointer"
               >
                 Inspect in Admin Orders

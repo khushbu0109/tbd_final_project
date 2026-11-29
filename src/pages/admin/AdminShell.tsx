@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   BarChart3,
+  BookOpen,
   Boxes,
   CheckCircle2,
   ClipboardList,
@@ -17,6 +18,7 @@ import {
   Menu,
   Package,
   PackageCheck,
+  PenSquare,
   PieChart,
   Plus,
   PlusCircle,
@@ -119,6 +121,13 @@ const SIDEBAR_SECTIONS: SidebarSection[] = [
       { route: 'coupons', label: 'Coupons & Discounts', icon: TicketPercent },
       { route: 'campaigns', label: 'Promotional Campaigns', icon: Megaphone },
       { route: 'banners', label: 'Homepage Banners', icon: Image },
+    ],
+  },
+  {
+    title: 'CONTENT & SEO',
+    items: [
+      { route: 'journal-blog', label: 'Journal & Blog Posts', icon: BookOpen },
+      { route: 'write-article', label: 'Write Article / Journal', icon: PenSquare },
     ],
   },
   {
@@ -351,6 +360,16 @@ export const AdminShell: React.FC<AdminShellProps> = ({ children }) => {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            {adminRoute !== 'write-article' && (
+              <button
+                type="button"
+                onClick={() => setAdminRoute('write-article')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8E2EA] bg-white px-3 py-2 text-xs font-semibold text-[#061B3A] transition hover:border-[#075CA8] hover:text-[#075CA8] cursor-pointer"
+              >
+                <PenSquare className="h-3.5 w-3.5 text-[#075CA8]" />
+                <span className="hidden md:inline">Write Article</span>
+              </button>
+            )}
             {adminRoute !== 'add-product' && (
               <button
                 type="button"

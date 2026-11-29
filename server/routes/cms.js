@@ -16,26 +16,67 @@ function parseJsonSafe(val, fallback) {
 }
 
 // ---------------- BLOG MANAGEMENT ----------------
+function mapBlogRow(r) {
+  return {
+    id: r.id,
+    slug: r.slug || r.id,
+    digestNumber: r.digest_number,
+    title: r.title,
+    category: r.category,
+    readTime: r.read_time,
+    author: r.author,
+    authorRole: r.author_role,
+    date: r.published_label,
+    studyRef: r.study_ref || undefined,
+    image: r.image_url,
+    excerpt: r.excerpt,
+    body: parseJsonSafe(r.body_json, [r.excerpt]),
+    featured: Boolean(r.is_featured),
+    status: r.status || 'Published',
+    metaTitle: r.meta_title || undefined,
+    metaDescription: r.meta_description || undefined,
+    keywords: r.keywords || undefined,
+  };
+}
+
+function normalizeSlug(input, fallback = 'article') {
+  const cleaned = String(input || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 96);
+  return cleaned || `${fallback}-${Date.now()}`;
+}
+
+function normalizeParagraphs(body, excerpt) {
+  if (Array.isArray(body)) {
+    return body.map((s) => String(s ?? '').trim()).filter(Boolean);
+  }
+  const parsed = String(body || excerpt || '')
+    .split(/\n{2,}|\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return parsed.length ? parsed : [String(excerpt || '').trim()].filter(Boolean);
+}
+
 router.get('/blogs', async (_req, res) => {
   try {
-    const rows = await query('SELECT * FROM journal_articles ORDER BY is_featured DESC, created_at DESC');
-    res.json(
-      rows.map((r) => ({
-        id: r.id,
-        digestNumber: r.digest_number,
-        title: r.title,
-        category: r.category,
-        readTime: r.read_time,
-        author: r.author,
-        authorRole: r.author_role,
-        date: r.published_label,
-        studyRef: r.study_ref || undefined,
-        image: r.image_url,
-        excerpt: r.excerpt,
-        body: parseJsonSafe(r.body_json, [r.excerpt]),
-        featured: Boolean(r.is_featured),
-      }))
+    const rows = await query(
+      "SELECT * FROM journal_articles WHERE COALESCE(status, 'Published') = 'Published' ORDER BY is_featured DESC, created_at DESC"
     );
+    res.json(rows.map(mapBlogRow));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.get('/admin/blogs', requireAdminAuth, async (_req, res) => {
+  try {
+    const rows = await query(
+      'SELECT * FROM journal_articles ORDER BY is_featured DESC, created_at DESC'
+    );
+    res.json(rows.map(mapBlogRow));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -43,40 +84,52 @@ router.get('/blogs', async (_req, res) => {
 
 router.post('/blogs', requireAdminAuth, async (req, res) => {
   try {
-    const b = req.body;
-    const id =
-      b.id ||
-      `${String(b.title || 'article')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .slice(0, 48)}-${Date.now()}`;
-    const paragraphs = Array.isArray(b.body)
-      ? b.body
-      : String(b.body || b.excerpt || '')
-          .split(/\n+/)
-          .map((s) => s.trim())
-          .filter(Boolean);
+    const b = req.body || {};
+    const title = String(b.title || '').trim();
+    if (!title) {
+      return res.status(400).json({ error: 'Article title is required.' });
+    }
+    const slug = normalizeSlug(b.slug || title, 'article');
+    const id = String(b.id || '').trim() || `${slug}-${Date.now().toString().slice(-5)}`;
+    const paragraphs = normalizeParagraphs(b.body, b.excerpt);
+    const excerpt = String(b.excerpt || paragraphs[0] || '').trim();
+    const status = b.status === 'Draft' ? 'Draft' : 'Published';
+    const isFeatured = b.featured ? 1 : 0;
+
+    if (isFeatured) {
+      await query('UPDATE journal_articles SET is_featured = 0');
+    }
 
     await query(
       `INSERT INTO journal_articles (
-        id, digest_number, title, category, read_time, author, author_role,
-        published_label, study_ref, image_url, excerpt, body_json, is_featured
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        id, slug, digest_number, title, category, read_time, author, author_role,
+        published_label, study_ref, image_url, excerpt, body_json, is_featured,
+        status, meta_title, meta_description, keywords
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
-        b.digestNumber || 'Digest New',
-        b.title,
-        b.category || 'Wellness',
-        b.readTime || '5 min read',
-        b.author || 'Dr. Rhea Sen',
-        b.authorRole || 'Clinical Researcher',
-        b.date ||
-          new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
-        b.studyRef || null,
-        b.image || '/images/ing-astaxanthin.png',
-        b.excerpt || paragraphs[0] || '',
-        JSON.stringify(paragraphs.length ? paragraphs : [b.excerpt || '']),
-        b.featured ? 1 : 0,
+        slug,
+        String(b.digestNumber || 'Journal Entry').trim(),
+        title,
+        String(b.category || 'Wellness').trim(),
+        String(b.readTime || '5 min read').trim(),
+        String(b.author || 'Dr. Rhea Sen').trim(),
+        String(b.authorRole || 'Clinical Researcher').trim(),
+        String(
+          b.date ||
+            new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+        ).trim(),
+        b.studyRef ? String(b.studyRef).trim() : null,
+        String(
+          b.image || '/assets/aistudio/WhatsApp_Image_2026-11-28_at_7.31.46_PM__1__c7c91796.jpeg'
+        ).trim(),
+        excerpt,
+        JSON.stringify(paragraphs.length ? paragraphs : [excerpt]),
+        isFeatured,
+        status,
+        b.metaTitle ? String(b.metaTitle).trim().slice(0, 180) : null,
+        b.metaDescription ? String(b.metaDescription).trim().slice(0, 320) : null,
+        b.keywords ? String(b.keywords).trim().slice(0, 320) : null,
       ]
     );
     await logActivity({
@@ -84,9 +137,80 @@ router.post('/blogs', requireAdminAuth, async (req, res) => {
       actionType: 'CREATE',
       entityType: 'blog',
       entityId: id,
-      details: `Published blog "${b.title}"`,
+      details: `${status === 'Draft' ? 'Saved draft' : 'Published'} journal article "${title}"`,
     });
-    res.status(201).json({ id, ...b, body: paragraphs });
+    const rows = await query('SELECT * FROM journal_articles WHERE id = ?', [id]);
+    res.status(201).json(rows[0] ? mapBlogRow(rows[0]) : { id, slug, title, body: paragraphs });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.put('/blogs/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const id = req.params.id;
+    const existing = await query('SELECT * FROM journal_articles WHERE id = ?', [id]);
+    if (!existing.length) {
+      return res.status(404).json({ error: 'Journal article not found.' });
+    }
+    const prev = existing[0];
+    const b = req.body || {};
+    const title = String(b.title ?? prev.title).trim();
+    if (!title) {
+      return res.status(400).json({ error: 'Article title is required.' });
+    }
+    const slug = normalizeSlug(b.slug ?? prev.slug ?? title, 'article');
+    const paragraphs =
+      b.body !== undefined
+        ? normalizeParagraphs(b.body, b.excerpt ?? prev.excerpt)
+        : parseJsonSafe(prev.body_json, [prev.excerpt]);
+    const excerpt = String(b.excerpt ?? prev.excerpt ?? paragraphs[0] ?? '').trim();
+    const status = b.status !== undefined ? (b.status === 'Draft' ? 'Draft' : 'Published') : prev.status || 'Published';
+    const isFeatured = b.featured !== undefined ? (b.featured ? 1 : 0) : prev.is_featured;
+
+    if (isFeatured) {
+      await query('UPDATE journal_articles SET is_featured = 0 WHERE id <> ?', [id]);
+    }
+
+    await query(
+      `UPDATE journal_articles
+       SET slug = ?, digest_number = ?, title = ?, category = ?, read_time = ?,
+           author = ?, author_role = ?, published_label = ?, study_ref = ?,
+           image_url = ?, excerpt = ?, body_json = ?, is_featured = ?,
+           status = ?, meta_title = ?, meta_description = ?, keywords = ?
+       WHERE id = ?`,
+      [
+        slug,
+        String(b.digestNumber ?? prev.digest_number ?? 'Journal Entry').trim(),
+        title,
+        String(b.category ?? prev.category ?? 'Wellness').trim(),
+        String(b.readTime ?? prev.read_time ?? '5 min read').trim(),
+        String(b.author ?? prev.author ?? 'Dr. Rhea Sen').trim(),
+        String(b.authorRole ?? prev.author_role ?? 'Clinical Researcher').trim(),
+        String(b.date ?? prev.published_label ?? '').trim(),
+        b.studyRef !== undefined ? (String(b.studyRef).trim() || null) : prev.study_ref,
+        String(b.image ?? prev.image_url ?? '').trim(),
+        excerpt,
+        JSON.stringify(paragraphs.length ? paragraphs : [excerpt]),
+        isFeatured,
+        status,
+        b.metaTitle !== undefined ? (String(b.metaTitle).trim().slice(0, 180) || null) : prev.meta_title,
+        b.metaDescription !== undefined
+          ? (String(b.metaDescription).trim().slice(0, 320) || null)
+          : prev.meta_description,
+        b.keywords !== undefined ? (String(b.keywords).trim().slice(0, 320) || null) : prev.keywords,
+        id,
+      ]
+    );
+    await logActivity({
+      ...getActor(req),
+      actionType: 'UPDATE',
+      entityType: 'blog',
+      entityId: id,
+      details: `Updated journal article "${title}" (${status})`,
+    });
+    const updated = await query('SELECT * FROM journal_articles WHERE id = ?', [id]);
+    res.json(mapBlogRow(updated[0]));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

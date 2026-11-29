@@ -18,9 +18,9 @@ interface StoreContextValue {
   adminRoute: AdminRoute;
   adminAuthenticated: boolean;
   adminProfile: { fullName: string; email: string; roleName: string } | null;
-  setStoreRoute: (route: StoreRoute) => void;
+  setStoreRoute: (route: StoreRoute, options?: { articleSlug?: string }) => void;
   setAdminRoute: (route: AdminRoute) => void;
-  enterAdmin: () => void;
+  enterAdmin: (targetRoute?: AdminRoute) => void;
   loginAdmin: (email?: string, password?: string) => Promise<void>;
   logoutAdmin: () => void;
   returnToStore: (route?: StoreRoute) => void;
@@ -109,9 +109,20 @@ function hydrateProductMedia(list: Product[]): Product[] {
   });
 }
 
+function getInitialStoreRoute(): StoreRoute {
+  if (typeof window === 'undefined') return 'home';
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get('view');
+  const valid: StoreRoute[] = ['home', 'products', 'about', 'journal', 'reviews', 'cart'];
+  if (view && valid.includes(view as StoreRoute)) {
+    return view as StoreRoute;
+  }
+  return 'home';
+}
+
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [mode, setMode] = useState<'store' | 'admin'>('store');
-  const [storeRoute, setStoreRouteState] = useState<StoreRoute>('home');
+  const [storeRoute, setStoreRouteState] = useState<StoreRoute>(getInitialStoreRoute);
   const [adminRoute, setAdminRoute] = useState<AdminRoute>('dashboard');
   const [adminAuthenticated, setAdminAuthenticated] = useState<boolean>(Boolean(getAdminToken()));
   const [adminProfile, setAdminProfile] = useState<{
@@ -122,7 +133,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Array<{ id: number; name: string; slug: string }>>([]);
-  const [heroStripMrp, setHeroStripMrp] = useState<number>(499);
+  const [heroStripMrp, setHeroStripMrp] = useState<number>(270);
   const [homepageFeaturedProductId, setHomepageFeaturedProductId] =
     useState<string>('coreaa-daily-vitality');
   const [cart, setCart] = useState<CartItem[]>(INITIAL_CART);
@@ -233,13 +244,34 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [refreshCoreData]);
 
-  const setStoreRoute = (route: StoreRoute) => {
+  const syncStoreUrl = (route: StoreRoute, articleSlug?: string) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (route === 'home') {
+      url.searchParams.delete('view');
+      url.searchParams.delete('article');
+    } else {
+      url.searchParams.set('view', route);
+      if (route === 'journal' && articleSlug) {
+        url.searchParams.set('article', articleSlug);
+      } else {
+        url.searchParams.delete('article');
+      }
+    }
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  };
+
+  const setStoreRoute = (route: StoreRoute, options?: { articleSlug?: string }) => {
     setMode('store');
     setStoreRouteState(route);
+    syncStoreUrl(route, options?.articleSlug);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const enterAdmin = () => {
+  const enterAdmin = (targetRoute?: AdminRoute) => {
+    if (targetRoute) {
+      setAdminRoute(targetRoute);
+    }
     setMode('admin');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -253,7 +285,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       email: res.admin.email,
       roleName: res.admin.roleName,
     });
-    setAdminRoute('dashboard');
+    setAdminRoute((prev) => (prev && prev !== 'dashboard' ? prev : 'dashboard'));
     await refreshCoreData();
     showToast(`Signed in as ${res.admin.fullName}`);
   };
@@ -268,6 +300,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const returnToStore = (route: StoreRoute = 'home') => {
     setMode('store');
     setStoreRouteState(route);
+    syncStoreUrl(route);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

@@ -170,9 +170,25 @@ export async function applyIncrementalMigrations(conn, dbName) {
     await conn.query(
       `INSERT IGNORE INTO store_settings (setting_key, setting_group, label, setting_value)
        VALUES
-         ('hero_strip_mrp', 'Homepage', 'Hero Strip MRP (₹)', '499'),
+         ('hero_strip_mrp', 'Homepage', 'Hero Strip MRP (₹)', '270'),
          ('homepage_featured_product_id', 'Homepage', 'Homepage Featured Product', 'coreaa-daily-vitality')`
     );
+  }
+
+  // Ensure journal_articles has SEO metadata and publishing status columns
+  const hasJournal = await tableExists(conn, dbName, 'journal_articles');
+  if (hasJournal) {
+    const journalCols = [
+      ['slug', 'VARCHAR(160) NULL AFTER id'],
+      ['status', "VARCHAR(24) NOT NULL DEFAULT 'Published' AFTER is_featured"],
+      ['meta_title', 'VARCHAR(180) NULL AFTER status'],
+      ['meta_description', 'VARCHAR(320) NULL AFTER meta_title'],
+      ['keywords', 'VARCHAR(320) NULL AFTER meta_description'],
+    ];
+    for (const [colName, colDef] of journalCols) {
+      await ensureColumn(conn, dbName, 'journal_articles', colName, colDef);
+    }
+    await conn.query(`UPDATE journal_articles SET slug = id WHERE slug IS NULL OR slug = ''`);
   }
 }
 

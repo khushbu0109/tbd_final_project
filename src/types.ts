@@ -22,6 +22,9 @@ export type AdminRoute =
   | 'coupons'
   | 'campaigns'
   | 'banners'
+  // CONTENT & SEO
+  | 'journal-blog'
+  | 'write-article'
   // FINANCE
   | 'payments'
   | 'transactions'
@@ -120,9 +123,10 @@ export interface ReviewItem {
 
 export interface JournalArticle {
   id: string;
+  slug?: string;
   digestNumber: string;
   title: string;
-  category: 'Nutrition' | 'Fitness & Lifestyle' | 'Ingredients' | 'Wellness' | 'Healthy Habits';
+  category: string;
   readTime: string;
   author: string;
   authorRole: string;
@@ -132,6 +136,10 @@ export interface JournalArticle {
   excerpt: string;
   body: string[];
   featured?: boolean;
+  status?: 'Published' | 'Draft';
+  metaTitle?: string;
+  metaDescription?: string;
+  keywords?: string;
 }
 
 export type OrderStatus = 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';

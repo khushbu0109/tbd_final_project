@@ -82,7 +82,7 @@ export const StoreFooter: React.FC = () => {
                   onClick={() => setStoreRoute('journal')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Wellness Journal
+                  Journal &amp; Blog
                 </button>
               </li>
             </ul>
@@ -113,7 +113,7 @@ export const StoreFooter: React.FC = () => {
               <li>
                 <button
                   type="button"
-                  onClick={enterAdmin}
+                  onClick={() => enterAdmin()}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   Executive Admin Portal

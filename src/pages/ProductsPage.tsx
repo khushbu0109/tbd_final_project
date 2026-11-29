@@ -229,7 +229,7 @@ export const ProductsPage: React.FC = () => {
                   <ShieldCheck className="h-4 w-4 text-[#075CA8]" />
                   <span>Full Disclosure Guarantee</span>
                 </div>
-                Every bottle and Alu-Alu blister strip lists exact active weights and third-party
+                Every bottle and Aluminium Foil Strip lists exact active weights and third-party
                 heavy-metal clearance codes.
               </div>
             </div>

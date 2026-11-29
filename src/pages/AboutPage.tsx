@@ -25,7 +25,7 @@ const PILLARS = [
   },
   {
     icon: ShieldCheck,
-    title: 'Alu-Alu Moisture Barrier',
+    title: 'Aluminium Foil Strip Barrier',
     body: 'Instead of bulk jars exposed to humid air daily, COREAA™ tablets are individually sealed to protect oxidation-sensitive Astaxanthin and Lycopene.',
   },
   {
@@ -89,11 +89,11 @@ export const AboutPage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-2xl border border-[#D8E2EA] bg-[#F3F7FB] shadow-[0_20px_50px_rgba(6,27,58,0.08)]">
+              <div className="mx-auto max-w-[440px] overflow-hidden rounded-2xl border border-[#D8E2EA] bg-[#06234C] shadow-[0_20px_50px_rgba(6,27,58,0.12)]">
                 <ResilientImage
-                  src={STUDIO_MEDIA.clinicalLifestyle}
-                  alt="Morning hydration glass paired with COREAA Daily Vitality tablet blister pack"
-                  className="aspect-[4/3] w-full object-cover"
+                  src={STUDIO_MEDIA.coreaaElevenCompounds}
+                  alt="COREAA Daily Vitality 11 active compounds front and back packaging with reddish-brown coated tablets"
+                  className="aspect-[3/4] w-full object-cover"
                 />
               </div>
             </div>
@@ -126,7 +126,7 @@ export const AboutPage: React.FC = () => {
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#B8CDE4]">
               From sourcing standardized Panax Ginseng and Haematococcus pluvialis Astaxanthin to
-              moisture-sealed Alu-Alu blister packaging, every operational step is designed so your
+              moisture-sealed Aluminium Foil Strip packaging, every operational step is designed so your
               10th tablet delivers the exact same potency as your first.
             </p>
           </div>
@@ -171,11 +171,11 @@ export const AboutPage: React.FC = () => {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-2xl border border-[#D8E2EA] bg-white p-6">
+            <div className="mx-auto max-w-[420px] overflow-hidden rounded-2xl border border-[#D8E2EA] bg-white shadow-[0_14px_36px_rgba(6,27,58,0.08)]">
               <ResilientImage
-                src={STUDIO_MEDIA.coreaaBoxSecondary}
-                alt="COREAA Daily Vitality packaging and batch seal"
-                className="aspect-square w-full rounded-xl object-contain bg-[#F4F8FC]"
+                src={STUDIO_MEDIA.coreaaLabelDisclosure}
+                alt="COREAA Daily Vitality supplement label disclosure showing milligram amounts for 11 active compounds"
+                className="aspect-[3/4] w-full object-cover"
               />
             </div>
           </div>

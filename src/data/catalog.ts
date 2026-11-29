@@ -35,7 +35,59 @@ export const STUDIO_MEDIA = {
   ingZinc: ingZincVialImg,
   ingSelenium: ingSeleniumVialImg,
   ingMagnesium: ingMagnesiumVialImg,
+  coreaaElevenCompounds: '/assets/aistudio/WhatsApp_Image_2026-11-28_at_7.31.45_PM_7bbe6ff6.jpeg',
+  coreaaLabelDisclosure: '/assets/aistudio/WhatsApp_Image_2026-11-28_at_7.31.46_PM_60ec03e9.jpeg',
+  coreaaDailyStripEditorial: '/assets/aistudio/WhatsApp_Image_2026-11-28_at_7.31.46_PM__1__c7c91796.jpeg',
+  coreaaAfternoonRoutine: '/assets/aistudio/WhatsApp_Image_2026-11-28_at_7.31.47_PM__1__740f72d3.jpeg',
+  coreaaStripPodium: '/assets/aistudio/WhatsApp_Image_2026-11-28_at_7.31.47_PM_345c3f73.jpeg',
 };
+
+export const JOURNAL_COVER_PRESETS = [
+  {
+    label: 'Daily Supplement Strip Flat-Lay',
+    url: STUDIO_MEDIA.coreaaDailyStripEditorial,
+  },
+  {
+    label: '11 Active Compounds Studio',
+    url: STUDIO_MEDIA.coreaaElevenCompounds,
+  },
+  {
+    label: 'Supplement Label Transparency',
+    url: STUDIO_MEDIA.coreaaLabelDisclosure,
+  },
+  {
+    label: 'Afternoon Energy Routine',
+    url: STUDIO_MEDIA.coreaaAfternoonRoutine,
+  },
+  {
+    label: 'Astaxanthin Assay Visual',
+    url: STUDIO_MEDIA.ingAstaxanthin,
+  },
+  {
+    label: 'Ashwagandha Botanical Visual',
+    url: STUDIO_MEDIA.ingAshwagandha,
+  },
+  {
+    label: 'Zinc Mineral Vial',
+    url: STUDIO_MEDIA.ingZinc,
+  },
+  {
+    label: 'Magnesium Bisglycinate Vial',
+    url: STUDIO_MEDIA.ingMagnesium,
+  },
+];
+
+export function resolveJournalImage(imageUrl?: string): string {
+  if (!imageUrl) return STUDIO_MEDIA.coreaaDailyStripEditorial;
+  const legacyMap: Record<string, string> = {
+    '/images/ing-l-citrulline.png': STUDIO_MEDIA.coreaaElevenCompounds,
+    '/images/ing-ashwagandha.png': STUDIO_MEDIA.coreaaLabelDisclosure,
+    '/images/ing-astaxanthin.png': STUDIO_MEDIA.coreaaDailyStripEditorial,
+    '/images/ing-panax-ginseng.png': STUDIO_MEDIA.coreaaAfternoonRoutine,
+    '/images/ing-multivitamins.png': STUDIO_MEDIA.coreaaElevenCompounds,
+  };
+  return legacyMap[imageUrl] || imageUrl;
+}
 
 export interface HeroProductImage {
   src: string;
@@ -92,7 +144,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     shortDescription:
       'Comprehensive multivitamin, adaptogen, and amino acid strip featuring L-Arginine, Panax Ginseng, Ashwagandha, and marine Astaxanthin.',
     fullDescription:
-      'COREAA™ Daily Vitality is engineered as an all-in-one daily nutraceutical protocol for active adults, professionals, and athletes seeking steady cellular energy without stimulant crashes. Each Alu-Alu blister strip seals 10 coated tablets containing 11 synergistic compounds—combining nitric-oxide amino precursors, adaptogenic roots, lipid-soluble antioxidants, and 95% Piperine for measurable bio-absorption.',
+      'COREAA™ Daily Vitality is engineered as an all-in-one daily nutraceutical protocol for active adults, professionals, and athletes seeking steady cellular energy without stimulant crashes. Each Aluminium Foil Strip seals 10 coated tablets containing 11 synergistic compounds—combining nitric-oxide amino precursors, adaptogenic roots, lipid-soluble antioxidants, and 95% Piperine for measurable bio-absorption.',
     regularPrice: 599,
     salePrice: 499,
     costPrice: 185,
@@ -100,7 +152,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 142,
     lowStockThreshold: 25,
     status: 'Published',
-    rating: 4.9,
+    rating: 4.4,
     reviewCount: 3420,
     image: STUDIO_MEDIA.coreaaBoxPrimary,
     gallery: [
@@ -164,7 +216,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 64,
     lowStockThreshold: 20,
     status: 'Published',
-    rating: 4.9,
+    rating: 4.4,
     reviewCount: 1150,
     image: STUDIO_MEDIA.nadResveratrol,
     gallery: [STUDIO_MEDIA.nadResveratrol, STUDIO_MEDIA.ingAstaxanthin, STUDIO_MEDIA.ingLArginine],
@@ -223,7 +275,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     stock: 210,
     lowStockThreshold: 30,
     status: 'Published',
-    rating: 4.9,
+    rating: 4.4,
     reviewCount: 640,
     image: STUDIO_MEDIA.ingAshwagandha,
     gallery: [STUDIO_MEDIA.ingAshwagandha, STUDIO_MEDIA.ingLTheanine],
@@ -412,7 +464,7 @@ export const INITIAL_REVIEWS: ReviewItem[] = [
     role: 'Clinical Researcher',
     rating: 5,
     productName: 'COREAA™ Daily Vitality',
-    title: 'Zero gastric discomfort and clean Alu-Alu strip format',
+    title: 'Zero gastric discomfort and clean Aluminium Foil Strip format',
     quote:
       'I appreciate the clean formulation specs and compact blister strip that travels easily in my work bag. Having Astaxanthin, L-Theanine, and Ashwagandha calibrated together simplifies my morning protocol.',
     batchCode: 'LOT-2025-CR9',
